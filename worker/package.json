@@ -1,0 +1,37 @@
+{
+  "name": "xmas-drops-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Christmas Coin drops: pays queued claims on Solana, sends 'it landed' pings, and trims old claim attempts.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "@vercel/schedules": "^0.0.4",
+    "bs58": "^6.0.0",
+    "pg": "^8.13.1",
+    "tsx": "^4.19.2",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "@types/web-push": "^3.6.4",
+    "typescript": "^5.7.2",
+    "vitest": "^5.0.3"
+  },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "^11.1.0"
+    }
+  }
+}

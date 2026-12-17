@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/payout.ts": {"maxDuration": 300, "experimentalTriggers": [{"type": "schedule/v1beta"}]},
+    "api/push.ts": {"maxDuration": 60, "experimentalTriggers": [{"type": "schedule/v1beta"}]},
+    "api/privacy.ts": {"maxDuration": 60, "experimentalTriggers": [{"type": "schedule/v1beta"}]}
+  },
+  "schedules": {
+    "drops-payout": {"schedule": "* * * * *", "function": "api/payout"},
+    "drops-push": {"schedule": "* * * * *", "function": "api/push"},
+    "drops-privacy": {"schedule": "17 3 * * *", "function": "api/privacy"}
+  }
+}

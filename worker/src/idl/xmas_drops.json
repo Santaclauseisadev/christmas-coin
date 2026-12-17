@@ -1,0 +1,1474 @@
+{
+  "address": "AwEPQwiG89tpApSde146FfjGFXxJuPDrKWrcC2H8QnMD",
+  "metadata": {
+    "name": "xmas_drops",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Christmas Coin drops: the team funds a per-drop vault from its treasury and a relayer key pays one fixed amount per wallet within the drop's limit and window"
+  },
+  "instructions": [
+    {
+      "name": "close_drop",
+      "discriminator": [
+        179,
+        36,
+        175,
+        45,
+        105,
+        230,
+        234,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "docs": [
+            "The creator or the admin. Pays to recreate the creator's token account if it's missing."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator",
+          "writable": true
+        },
+        {
+          "name": "drop",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "Writable because a Token-2022 vault's withheld fees get harvested to the mint before closing."
+          ],
+          "writable": true,
+          "relations": [
+            "drop"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "creator_token",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_sol_drop",
+      "discriminator": [
+        183,
+        155,
+        72,
+        245,
+        132,
+        229,
+        192,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "docs": [
+            "The creator or the admin."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator",
+          "writable": true
+        },
+        {
+          "name": "drop",
+          "docs": [
+            "A SOL drop or an NFT drop. Neither has a vault, so closing works the same way for both."
+          ],
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_drop",
+      "discriminator": [
+        157,
+        142,
+        145,
+        247,
+        92,
+        73,
+        59,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "quote_authority",
+          "docs": [
+            "The team's server co-signs the exact transaction once it has checked the request."
+          ],
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "arg",
+                "path": "p.drop_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "creator_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "ATA for any owner and a strict `init` could be front-run."
+          ],
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CreateDropParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_nft_drop",
+      "discriminator": [
+        90,
+        125,
+        24,
+        163,
+        2,
+        242,
+        143,
+        140
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "quote_authority",
+          "docs": [
+            "The team's server co-signs the exact transaction once it has checked the request."
+          ],
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "arg",
+                "path": "p.drop_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CreateDropParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_sol_drop",
+      "discriminator": [
+        246,
+        148,
+        62,
+        231,
+        72,
+        129,
+        45,
+        41
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "quote_authority",
+          "docs": [
+            "The team's server co-signs the exact transaction once it has checked the request."
+          ],
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "arg",
+                "path": "p.drop_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CreateDropParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "end_early",
+      "discriminator": [
+        109,
+        123,
+        56,
+        49,
+        239,
+        185,
+        241,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "signer": true,
+          "relations": [
+            "drop"
+          ]
+        },
+        {
+          "name": "drop",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "payout_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "quote_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "pause_drop",
+      "discriminator": [
+        188,
+        250,
+        115,
+        22,
+        109,
+        92,
+        100,
+        115
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "payout",
+      "discriminator": [
+        149,
+        140,
+        194,
+        236,
+        174,
+        189,
+        6,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "payout_authority",
+          "docs": [
+            "The relayer. Signs, pays the transaction fee, and fronts rent that the buffer pays back."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "Drop"
+              },
+              {
+                "kind": "account",
+                "path": "drop.drop_id",
+                "account": "Drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "drop"
+          ]
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "wallet_token",
+          "writable": true
+        },
+        {
+          "name": "claim_record",
+          "docs": [
+            "`init` fails when this wallet has already claimed this drop."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "payout_nft",
+      "discriminator": [
+        86,
+        87,
+        2,
+        192,
+        130,
+        199,
+        184,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "payout_authority",
+          "docs": [
+            "The relayer. Signs, pays the transaction fee and the rents, and is repaid from the buffer."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "Drop"
+              },
+              {
+                "kind": "account",
+                "path": "drop.drop_id",
+                "account": "Drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection",
+          "writable": true
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "claim_record",
+          "docs": [
+            "`init` fails when this wallet has already claimed this drop."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mpl_core",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "payout_sol",
+      "discriminator": [
+        229,
+        13,
+        241,
+        65,
+        163,
+        224,
+        141,
+        181
+      ],
+      "accounts": [
+        {
+          "name": "payout_authority",
+          "docs": [
+            "The relayer. Signs, pays the transaction fee and the claim record's rent, and is repaid",
+            "from the buffer."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "Drop"
+              },
+              {
+                "kind": "account",
+                "path": "drop.drop_id",
+                "account": "Drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "docs": [
+            "claim record is keyed on it."
+          ],
+          "writable": true
+        },
+        {
+          "name": "claim_record",
+          "docs": [
+            "`init` fails when this wallet has already claimed this drop."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_config",
+      "discriminator": [
+        108,
+        158,
+        154,
+        175,
+        212,
+        98,
+        52,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ClaimRecord",
+      "discriminator": [
+        57,
+        229,
+        0,
+        9,
+        65,
+        62,
+        96,
+        7
+      ]
+    },
+    {
+      "name": "Drop",
+      "discriminator": [
+        56,
+        174,
+        80,
+        200,
+        182,
+        146,
+        223,
+        35
+      ]
+    },
+    {
+      "name": "DropsConfig",
+      "discriminator": [
+        19,
+        193,
+        142,
+        28,
+        218,
+        52,
+        0,
+        56
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Paid",
+      "discriminator": [
+        240,
+        193,
+        17,
+        238,
+        238,
+        210,
+        129,
+        235
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Paused",
+      "msg": "Drops are paused"
+    },
+    {
+      "code": 6001,
+      "name": "DropPaused",
+      "msg": "This drop is paused"
+    },
+    {
+      "code": 6002,
+      "name": "NotOpen",
+      "msg": "This drop has not opened yet"
+    },
+    {
+      "code": 6003,
+      "name": "Expired",
+      "msg": "This drop has expired"
+    },
+    {
+      "code": 6004,
+      "name": "LimitReached",
+      "msg": "This drop has paid its last claim"
+    },
+    {
+      "code": 6005,
+      "name": "NotCreator",
+      "msg": "Only the drop's creator can do this"
+    },
+    {
+      "code": 6006,
+      "name": "NotAdmin",
+      "msg": "Only the admin can do this"
+    },
+    {
+      "code": 6007,
+      "name": "NotCreatorOrAdmin",
+      "msg": "Only the drop's creator or the admin can do this"
+    },
+    {
+      "code": 6008,
+      "name": "NotPayoutAuthority",
+      "msg": "Only the payout authority can do this"
+    },
+    {
+      "code": 6009,
+      "name": "NotQuoteAuthority",
+      "msg": "The quote authority must co-sign"
+    },
+    {
+      "code": 6010,
+      "name": "BadWindow",
+      "msg": "The window must close after it opens, in the future, and within 31 days"
+    },
+    {
+      "code": 6011,
+      "name": "BadAmounts",
+      "msg": "The amount per claim and the claim limit must be above zero"
+    },
+    {
+      "code": 6012,
+      "name": "UnderFunded",
+      "msg": "The vault holds less than the amount per claim times the claim limit"
+    },
+    {
+      "code": 6013,
+      "name": "StillActive",
+      "msg": "The drop can still pay: wait for expiry or its last claim"
+    },
+    {
+      "code": 6014,
+      "name": "WouldNotShorten",
+      "msg": "That would not end the drop any earlier"
+    },
+    {
+      "code": 6015,
+      "name": "WrongTreasury",
+      "msg": "Wrong treasury"
+    },
+    {
+      "code": 6016,
+      "name": "WrongAccount",
+      "msg": "Wrong account"
+    },
+    {
+      "code": 6017,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6018,
+      "name": "TooLittleSol",
+      "msg": "A SOL drop pays at least 0.001 SOL a claim"
+    },
+    {
+      "code": 6019,
+      "name": "BadNftData",
+      "msg": "An NFT's name or metadata address is empty or too long"
+    }
+  ],
+  "types": [
+    {
+      "name": "ClaimRecord",
+      "docs": [
+        "One wallet's claim on one drop. The account existing is the proof: paying the same wallet again",
+        "fails because `init` finds it already there. These are never closed, so nobody can claim the",
+        "same drop twice; every new drop needs a fresh `drop_id`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "paid_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Passes the admin role on (for example to a multisig). Can't be the default key."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateDropParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop_id",
+            "type": "u64"
+          },
+          {
+            "name": "amount_per_claim",
+            "type": "u64"
+          },
+          {
+            "name": "claim_limit",
+            "type": "u32"
+          },
+          {
+            "name": "opens_at",
+            "type": "i64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "deposit",
+            "docs": [
+              "Amount moved from the creator into the vault (tokens, or unused for SOL drops). With a",
+              "transfer fee, send the gross amount: the vault has to end up with",
+              "`amount_per_claim × claim_limit`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee_lamports",
+            "docs": [
+              "Optional lamports sent to the configured treasury. The team's server always passes 0."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "buffer_per_claim",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Drop",
+      "docs": [
+        "One drop: its terms, how many claims it has paid, and (as lamports above its rent) the",
+        "relayer's rent buffer."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "drop_id",
+            "type": "u64"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_program",
+            "docs": [
+              "Token or Token-2022, whichever program owns the mint."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "amount_per_claim",
+            "docs": [
+              "Paid out per claim, before any Token-2022 transfer fee."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "claim_limit",
+            "type": "u32"
+          },
+          {
+            "name": "claimed",
+            "type": "u32"
+          },
+          {
+            "name": "opens_at",
+            "type": "i64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "buffer_per_claim",
+            "docs": [
+              "Lamports handed back to the relayer on each payout to cover the rent it fronts (the",
+              "claimer's token account and the claim record), so claimers never need SOL."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DropsConfig",
+      "docs": [
+        "The program's single settings account."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "The team's admin key (ideally a multisig). Can rotate the keys below and pause everything."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_authority",
+            "docs": [
+              "The relayer's hot key, used by the payout worker. All it can do is pay `amount_per_claim`",
+              "to a wallet that hasn't claimed the drop yet, within the drop's window and limit."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_authority",
+            "docs": [
+              "The team server's key, which co-signs every drop creation. The server only signs for",
+              "allowlisted team wallets, so this is what keeps drop creation team-only."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "Receives the optional creation fee in SOL (the team's server always sets it to zero)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "docs": [
+              "Blocks new drops and all payouts. Pausing, ending and closing a drop still work."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Paid",
+      "docs": [
+        "A single payout. `amount` is what the drop paid out; with a Token-2022 transfer fee the wallet",
+        "gets that amount minus the fee."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

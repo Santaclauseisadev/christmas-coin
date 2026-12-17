@@ -1,0 +1,36 @@
+[package]
+name = "xmas_drops"
+version = "0.1.0"
+description = "Christmas Coin drops: the team funds a per-drop vault from its treasury and a relayer key pays one fixed amount per wallet within the drop's limit and window"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "xmas_drops"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "1.2.0", features = ["event-cpi"] }
+anchor-spl = "1.2.0"
+
+[dev-dependencies]
+litesvm = "0.18.4"
+solana-message = "4"
+solana-transaction = "4"
+solana-signer = "3.0.0"
+solana-keypair = "3.0.1"
+solana-account = "4"
+solana-program-pack = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

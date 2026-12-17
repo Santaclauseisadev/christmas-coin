@@ -1,0 +1,11 @@
+node_modules/
+.next/
+target/
+dist/
+.env
+.env.*
+!.env.example
+*keypair*.json
+*.key
+.DS_Store
+.vercel

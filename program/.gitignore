@@ -1,0 +1,10 @@
+target/
+.anchor/
+test-ledger/
+node_modules/
+**/*.rs.bk
+.DS_Store
+# Never commit keys
+*keypair*.json
+*-keypair.json
+id.json

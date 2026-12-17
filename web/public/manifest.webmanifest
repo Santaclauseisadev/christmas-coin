@@ -1,0 +1,9 @@
+{
+  "name": "Christmas Coin drops",
+  "short_name": "Xmas drops",
+  "start_url": "/drops",
+  "display": "standalone",
+  "background_color": "#08241b",
+  "theme_color": "#08241b",
+  "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}
