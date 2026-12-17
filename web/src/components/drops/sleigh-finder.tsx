@@ -44,7 +44,7 @@ export interface SleighSpawn {
 
 interface SleighStatus {
   readonly enabled: boolean;
-  readonly settings: {prizeLamports: string; minDistanceM: number; maxDistanceM: number; timeLimitMin: number; claimRadiusM: number; requireX: boolean; requireTweet?: boolean; maxSpeedKmh: number};
+  readonly settings: {prizeLamports: string; prizeUsd?: number; minDistanceM: number; maxDistanceM: number; timeLimitMin: number; claimRadiusM: number; requireX: boolean; requireTweet?: boolean; maxSpeedKmh: number};
   readonly pot: {id: string; endsAt: number; spawnUntil: number; left: number; prizeLamports: string} | null;
   readonly blocked: string | null;
   readonly doneToday: boolean;
@@ -273,7 +273,7 @@ export function SleighFinder({onChange}: {onChange: (v: {sleigh: SleighSpawn | n
     }
   }
 
-  const prize = status?.pot ? solText(status.pot.prizeLamports) : status ? solText(status.settings.prizeLamports) : null;
+  const prize = status?.pot ? solText(status.pot.prizeLamports) : status ? `$${status.settings.prizeUsd ?? 5} in SOL` : null;
   const away = shown !== null && here !== null ? Math.max(0, distanceM(here, shown) - shown.radiusM) : null;
   const inside = away !== null && here !== null && away <= CLAIM_GRACE_M + Math.min(here.accuracy, 30);
   const needTweet = status?.settings.requireTweet === true && spawn !== null && spawn.status === "active" && spawn.tweeted !== true;

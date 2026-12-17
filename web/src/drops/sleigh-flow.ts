@@ -246,6 +246,7 @@ export async function sleighStatus(
   const settings = await loadSettings(store);
   const pub = {
     prizeLamports: settings.prizeLamports,
+    prizeUsd: settings.prizeUsd,
     minDistanceM: settings.minDistanceM,
     maxDistanceM: settings.maxDistanceM,
     timeLimitMin: settings.timeLimitMin,
