@@ -436,7 +436,7 @@ function TweetStep({spawnId, onDone}: {spawnId: string; onDone: (s: SleighSpawn)
   const [opened, setOpened] = useState(false);
   const [needLink, setNeedLink] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const text = `I'm out hunting a Christmas Coin sleigh drop 🛷🎄 $${TOKEN_SYMBOL}${TOKEN_MINT ? `\n\nCA: ${TOKEN_MINT}` : ""}\n\n${SITE_URL || "https://christmas-coin.vercel.app"}`;
+  const text = `I'm out hunting a Christmas Coin sleigh drop 🛷🎄 $${TOKEN_SYMBOL}${TOKEN_MINT ? `\n\nCA: ${TOKEN_MINT}` : ""}\n\n${SITE_URL || "https://christmascoin.app"}`;
   const intent = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
 
   async function check(withLink: boolean) {

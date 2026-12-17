@@ -83,55 +83,68 @@ export function DropsExplorer() {
   }
 
   return (
-    <div className="space-y-4">
-      <SleighFinder onChange={onSleigh} />
-      <DropsMap points={points} selected={selected} onSelect={pick} user={walker ?? me} fly={fly} sleigh={sleighPin} />
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button tone="gold" onClick={nearMe} busy={locating} className="sm:w-48">
-          Drops near me
-        </Button>
-        <Button tone="ghost" onClick={() => (setNearOnly(false), setFly({lat: 30, lng: 10, zoom: 1.6, key: Date.now()}))} className="sm:w-48">
-          Whole world
-        </Button>
-      </div>
-      {problem ? <Notice tone="error">{problem}</Notice> : null}
-      {drops === null && problem === null ? <p className="text-frost/70">Loading drops…</p> : null}
-      {drops !== null && list.length === 0 ? (
-        <Notice>{nearOnly ? "No drops within 25 km right now. Try the whole world, or check back soon." : "No drops are live right now. New ones appear here as soon as the team sets them up."}</Notice>
-      ) : null}
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {list.map(({d, m}) => {
-          const phase = dropPhase(d, now);
-          return (
-            <li key={d.id} id={`drop-${d.id}`}>
-              <button
-                type="button"
-                onClick={() => pick(d.id)}
-                className={`w-full rounded-2xl bg-pine/80 p-4 text-left ring-1 transition hover:ring-gold ${selected === d.id ? "ring-2 ring-gold" : "ring-white/10"}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex items-center gap-3">
-                    {d.imageUrl ? <img src={d.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gold" /> : null}
-                    <h3 className="text-lg font-semibold">{d.title}</h3>
-                  </span>
-                  <Badge tone={phase === "open" ? "red" : phase === "closing" || phase === "upcoming" ? "gold" : "grey"}>{PHASE_TEXT[phase]}</Badge>
-                </div>
-                <p className="mt-1 font-display text-xl text-gold">{prizeText(d, tokens)} each</p>
-                <p className="mt-1 text-sm text-frost/75">
-                  {d.claimsLeft} of {d.claimLimit} left · {phase === "upcoming" ? `opens ${localTime(d.opensAt)}` : `ends in ${timeLeftText(d.expiresAt - now)}`}
-                  {m !== null ? ` · ${distanceText(m)} away` : ""}
-                </p>
-                <p className="mt-1 text-xs text-frost/60">{d.type === "location_code" ? "Needs the code at the spot" : "Claim by being there"} · within {distanceText(d.radiusM)}</p>
-              </button>
-              {selected === d.id ? (
-                <Link href={`/d/${d.id}`} className="mt-2 block rounded-xl bg-cranberry px-4 py-3 text-center font-semibold hover:bg-cranberry-dark">
-                  Open this drop
-                </Link>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+    <div className="space-y-6">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
+          <span className="juice-live-dot" aria-hidden /> Live drops
+        </h2>
+        {problem ? <Notice tone="error">{problem}</Notice> : null}
+        {drops === null && problem === null ? <p className="text-frost/70">Loading drops…</p> : null}
+        {drops !== null && list.length === 0 ? (
+          <Notice>{nearOnly ? "No drops within 25 km right now. Try the whole world, or check back soon." : "No drops are live right now. New ones appear here as soon as the team sets them up."}</Notice>
+        ) : null}
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {list.map(({d, m}) => {
+            const phase = dropPhase(d, now);
+            return (
+              <li key={d.id} id={`drop-${d.id}`}>
+                <button
+                  type="button"
+                  onClick={() => pick(d.id)}
+                  className={`w-full rounded-2xl bg-pine/80 p-4 text-left ring-1 transition hover:ring-gold ${selected === d.id ? "ring-2 ring-gold" : "ring-white/10"}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="flex items-center gap-3">
+                      {d.imageUrl ? <img src={d.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gold" /> : null}
+                      <h3 className="text-lg font-semibold">{d.title}</h3>
+                    </span>
+                    <Badge tone={phase === "open" ? "red" : phase === "closing" || phase === "upcoming" ? "gold" : "grey"}>{PHASE_TEXT[phase]}</Badge>
+                  </div>
+                  <p className="mt-1 font-display text-xl text-gold">{prizeText(d, tokens)} each</p>
+                  <p className="mt-1 text-sm text-frost/75">
+                    {d.claimsLeft} of {d.claimLimit} left · {phase === "upcoming" ? `opens ${localTime(d.opensAt)}` : `ends in ${timeLeftText(d.expiresAt - now)}`}
+                    {m !== null ? ` · ${distanceText(m)} away` : ""}
+                  </p>
+                  <p className="mt-1 text-xs text-frost/60">{d.type === "location_code" ? "Needs the code at the spot" : "Claim by being there"} · within {distanceText(d.radiusM)}</p>
+                </button>
+                {selected === d.id ? (
+                  <Link href={`/d/${d.id}`} className="mt-2 block rounded-xl bg-cranberry px-4 py-3 text-center font-semibold hover:bg-cranberry-dark">
+                    Open this drop
+                  </Link>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold">📍 Drops near me</h2>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button tone="gold" onClick={nearMe} busy={locating} className="sm:w-48">
+            Drops near me
+          </Button>
+          <Button tone="ghost" onClick={() => (setNearOnly(false), setFly({lat: 30, lng: 10, zoom: 1.6, key: Date.now()}))} className="sm:w-48">
+            Whole world
+          </Button>
+        </div>
+      </section>
+      <section id="drops-map" className="space-y-3">
+        <h2 className="font-display text-2xl font-bold">🗺️ Map</h2>
+        <DropsMap points={points} selected={selected} onSelect={pick} user={walker ?? me} fly={fly} sleigh={sleighPin} />
+      </section>
+      <section id="sleigh" className="scroll-mt-4 space-y-3">
+        <SleighFinder onChange={onSleigh} />
+      </section>
     </div>
   );
 }

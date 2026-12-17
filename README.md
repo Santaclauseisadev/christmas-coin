@@ -3,6 +3,8 @@
 Christmas Coin is a Solana token with one job: **turn its trading fees into prizes hidden at
 real places.**
 
+Website: [christmascoin.app](https://christmascoin.app) · X: [@Christmas_xyz](https://x.com/Christmas_xyz)
+
 1. The token trades on pump.fun. Every trade pays a small creator fee.
 2. Those fees collect in the Christmas Coin treasury.
 3. The team uses the treasury to plant **drops**: pins on a map holding SOL, Christmas Coin, or

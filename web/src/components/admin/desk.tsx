@@ -6,6 +6,7 @@ import {adminSignOut, getJson, postJson, shortAddress} from "@/components/drops/
 import {Button, Card, Field, LinkButton, Notice} from "@/components/ui";
 import {explorerAccount, TOKEN_SYMBOL} from "@/lib/public-config";
 import {AdminGate} from "./admin-gate";
+import {BrandKit, LaunchTweet} from "./brand-kit";
 import {List} from "./dashboard";
 
 interface DeskData {
@@ -181,6 +182,14 @@ export function Desk() {
         <p className="text-xs text-frost/55">
           Holders need ${data.rule?.usd ?? 20} worth of {TOKEN_SYMBOL} to claim (XMAS_MIN_HOLD_USD). See <Link href="/" className="underline">the public site</Link> for what holders see.
         </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold">Brand and launch</h2>
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <BrandKit />
+          <LaunchTweet />
+        </div>
       </section>
     </div>
   );

@@ -14,7 +14,7 @@ import {isNftDrop} from "./mint";
 import {onePerPlace} from "./view";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
-const USER_AGENT = "ChristmasCoin-drops/1.0 (+https://christmas-coin.vercel.app)";
+const USER_AGENT = "ChristmasCoin-drops/1.0 (+https://christmascoin.app)";
 /** New Nominatim lookups one request may make (each waits ~1.1 s after the previous one). */
 const LOOKUPS_PER_CALL = 3;
 const RECENT = 20;

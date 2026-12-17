@@ -23,7 +23,7 @@ export default function RootLayout({children}: {children: ReactNode}) {
               <TreeLogo className="h-9 w-9 transition-transform group-hover:rotate-[-6deg] group-hover:scale-110" /> Christmas Coin
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/drops" className="rounded-full bg-cranberry px-3 py-1.5 font-semibold transition hover:bg-cranberry-dark active:scale-95">Drops map</Link>
+              <Link href="/drops" className="rounded-full bg-cranberry px-3 py-1.5 font-semibold transition hover:bg-cranberry-dark active:scale-95">Drops</Link>
             </div>
           </nav>
           <div className="lights" aria-hidden>

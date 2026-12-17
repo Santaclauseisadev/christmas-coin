@@ -24,7 +24,7 @@ export default function Home() {
           Every trade of ${TOKEN_SYMBOL} earns creator fees. The team spends them on drops: SOL and tokens left at markets, squares and events for whoever turns up and claims.
         </p>
         <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:justify-center">
-          <LinkButton href="/drops" className="juice-glow">Open the drops map →</LinkButton>
+          <LinkButton href="/drops" className="juice-glow">Open the drops →</LinkButton>
           {PUMP_URL ? (
             <a href={PUMP_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold px-5 py-3 font-semibold text-pine-deep transition hover:-translate-y-0.5 hover:bg-gold-soft active:scale-[0.97]">
               ${TOKEN_SYMBOL} on pump.fun
@@ -66,7 +66,7 @@ export default function Home() {
               No drop nearby? Ask for a sleigh drop and one lands at a park or square 200 m to 1 km from you. Walk there within 30 minutes to claim it. One a day for holders with a verified X account, while the day&apos;s pot lasts.
             </p>
           </div>
-          <LinkButton href="/drops" tone="gold">Find my sleigh</LinkButton>
+          <LinkButton href="/drops#sleigh" tone="gold">Find my sleigh</LinkButton>
         </div>
       </section>
 
