@@ -15,7 +15,7 @@ import {buildCreateTransactions, freshDropIds, type BuiltCreate} from "./chain";
 import {ABANDON_SECS, type ChainReads, type Outcome} from "./create";
 import {bufferPerClaim, NATIVE_SOL, screenMint, SOL_SCREENED} from "./mint";
 import {dropAddress} from "./program";
-import {dayStart, DAY_SECS, MIN_PRIZE_LAMPORTS, potClaimLimit, potTitle, utcDay, type SleighSettings} from "./sleigh";
+import {dayStart, DAY_SECS, MIN_PRIZE_LAMPORTS, potClaimLimit, potTitle, SLEIGH_MAX_USD, SLEIGH_MIN_USD, sleighPrizeLamports, utcDay, type SleighSettings} from "./sleigh";
 import type {DropRow, DropsStore} from "./store";
 
 export const MAX_POT_DAYS = 31;
@@ -65,6 +65,8 @@ export interface PotDeps {
   /** Christmas Coin's mint (`NEXT_PUBLIC_TOKEN_MINT`); required. */
   readonly coinMint: string | null;
   readonly settings: SleighSettings;
+  /** SOL's USD price now (`price.ts`); the prize is `settings.prizeUsd` worth of SOL. Null: unknown. */
+  readonly solUsd: number | null;
 }
 
 export interface PreparedPots {
@@ -92,7 +94,11 @@ export async function prepareSleighPots(body: unknown, deps: PotDeps): Promise<O
   if (config.paused) return bad(503, "New drops are paused on chain right now.");
   if (!config.quoteAuthority.equals(deps.quoteKey.publicKey)) return bad(503, "The server's quote key doesn't match the program's config. Check XMAS_DROPS_QUOTE_KEY.");
 
-  const prize = BigInt(deps.settings.prizeLamports);
+  if (deps.solUsd === null) return bad(503, "SOL's price couldn't be read just now, so the prize can't be set in dollars. Try again in a minute.");
+  const priced = sleighPrizeLamports(deps.settings.prizeUsd, deps.solUsd);
+  if (priced === null) return bad(400, `The prize must be $${SLEIGH_MIN_USD} to $${SLEIGH_MAX_USD} per claim.`);
+  const prize = priced.lamports;
+  const prizeUsd = priced.usd;
   if (prize < MIN_PRIZE_LAMPORTS) return bad(400, "The prize per claim must be at least 0.001 SOL.");
   const claimLimit = potClaimLimit(req.lamportsPerDay, prize);
   if (claimLimit < 1) return bad(400, `${Number(req.lamportsPerDay) / 1e9} SOL a day doesn't cover one prize of ${Number(prize) / 1e9} SOL.`);
@@ -184,7 +190,7 @@ export async function prepareSleighPots(body: unknown, deps: PotDeps): Promise<O
       lastValidBlockHeight,
       lamportsNeeded: need.toString(),
       notes: [
-        `Each pot pays ${claimLimit} sleigh prize${claimLimit === 1 ? "" : "s"} of ${Number(prize) / 1e9} SOL, one per wallet.`,
+        `Each pot pays up to ${claimLimit} people: one sleigh prize each of ${Number(prize) / 1e9} SOL (about $${prizeUsd.toFixed(2)} at today's SOL price), one per wallet and X account.`,
         "Unclaimed SOL comes back when you close a pot after its day ends.",
       ],
     },

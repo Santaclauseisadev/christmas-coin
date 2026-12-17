@@ -12,7 +12,7 @@ import {distanceM, type Point} from "@/drops/geo";
 import type {NetworkFacts} from "@/drops/network";
 import {buildQuery, candidatesIn, cellOf, clearSpotCache, countryIn, pickSpot, type OsmElement} from "@/drops/overpass";
 import {relyingParty} from "@/drops/passkeys";
-import {checkWalk, DEFAULT_SLEIGH_SETTINGS, MAX_SPAWNS_PER_DAY, potClaimLimit, readSettings, validateSettings, WALK_TOO_FAST, WALK_UNSEEN, type SleighSettings} from "@/drops/sleigh";
+import {checkWalk, DEFAULT_SLEIGH_SETTINGS, sleighPrizeLamports, MAX_SPAWNS_PER_DAY, potClaimLimit, readSettings, validateSettings, WALK_TOO_FAST, WALK_UNSEEN, type SleighSettings} from "@/drops/sleigh";
 import {claimSleigh, NO_SAFE_SPOT, sleighStatus, spawnSleigh, todaysPot, trackSleigh, type SleighClaimDeps, type SpawnDeps} from "@/drops/sleigh-flow";
 import {parseFundRequest, potBlocksDay, rawUnits} from "@/drops/sleigh-pots";
 import {MemoryDropsStore, type TrailPoint} from "@/drops/store";
@@ -155,8 +155,17 @@ describe("the walk checks", () => {
 
 describe("settings and pot funding", () => {
   it("defaults to the owner's numbers and refuses nonsense", () => {
-    expect(readSettings(null)).toEqual({enabled: false, prizeLamports: "5000000", minDistanceM: 200, maxDistanceM: 1_000, timeLimitMin: 30, claimRadiusM: 40, requireX: true, requireTweet: true, maxSpeedKmh: 15});
+    expect(readSettings(null)).toEqual({enabled: false, prizeLamports: "5000000", prizeUsd: 5, minDistanceM: 200, maxDistanceM: 1_000, timeLimitMin: 30, claimRadiusM: 40, requireX: true, requireTweet: true, maxSpeedKmh: 15});
     expect(validateSettings({...DEFAULT_SLEIGH_SETTINGS, prizeLamports: "999"})).toMatchObject({ok: false});
+    // Pots pay the dollar prize in SOL at the price when funded, never outside $5 to $20.
+    expect(sleighPrizeLamports(5, 200)).toEqual({lamports: 25_000_000n, usd: 5});
+    expect(sleighPrizeLamports(20, 125)?.lamports).toBe(160_000_000n);
+    expect(sleighPrizeLamports(25, 200)).toBeNull();
+    expect(sleighPrizeLamports(5, null)).toBeNull();
+    // The sleigh prize is held between $5 and $20 a claim.
+    expect(validateSettings({...DEFAULT_SLEIGH_SETTINGS, prizeUsd: 4.99})).toMatchObject({ok: false});
+    expect(validateSettings({...DEFAULT_SLEIGH_SETTINGS, prizeUsd: 20.01})).toMatchObject({ok: false});
+    expect(validateSettings({...DEFAULT_SLEIGH_SETTINGS, prizeUsd: 12.5})).toMatchObject({ok: true, value: {prizeUsd: 12.5}});
     expect(validateSettings({...DEFAULT_SLEIGH_SETTINGS, minDistanceM: 900, maxDistanceM: 950})).toMatchObject({ok: false});
     expect(readSettings("not json")).toEqual(DEFAULT_SLEIGH_SETTINGS);
   });

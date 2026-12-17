@@ -48,6 +48,16 @@ export const jupiterPrice: PriceSource = async (mint) => {
 export async function usdPrice(mint: string, source: PriceSource = jupiterPrice, nowMs = Date.now()): Promise<number | null> {
   const test = testPrice();
   if (test !== null) return test;
+  return marketPrice(mint, source, nowMs);
+}
+
+/** Wrapped SOL's mint: Jupiter prices native SOL under it. */
+export const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+/** SOL's real USD price (never the devnet test price, which stands in for the coin only). */
+export const solUsd = (source: PriceSource = jupiterPrice, nowMs = Date.now()) => marketPrice(WSOL_MINT, source, nowMs);
+
+async function marketPrice(mint: string, source: PriceSource, nowMs: number): Promise<number | null> {
   const hit = cache.get(mint);
   if (hit && nowMs - hit.at < FRESH_MS) return hit.price;
   const p = await source(mint).catch(() => null);

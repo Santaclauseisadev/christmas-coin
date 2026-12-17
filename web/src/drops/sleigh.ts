@@ -18,8 +18,10 @@ import type {TrailPoint} from "./store";
 export interface SleighSettings {
   /** The feature switch (also the admin page's pause button). */
   readonly enabled: boolean;
-  /** The prize per claim, in lamports (decimal string). New pots are made with it. */
+  /** The prize per claim, in lamports (decimal string). Superseded by `prizeUsd` for new pots. */
   readonly prizeLamports: string;
+  /** The prize per claim in US dollars ($5 to $20); new pots pay this much SOL at the price when funded. */
+  readonly prizeUsd: number;
   readonly minDistanceM: number;
   readonly maxDistanceM: number;
   /** Minutes to walk there and claim. */
@@ -37,6 +39,7 @@ export interface SleighSettings {
 export const DEFAULT_SLEIGH_SETTINGS: SleighSettings = {
   enabled: false,
   prizeLamports: "5000000",
+  prizeUsd: 5,
   minDistanceM: 200,
   maxDistanceM: 1_000,
   timeLimitMin: 30,
@@ -45,6 +48,22 @@ export const DEFAULT_SLEIGH_SETTINGS: SleighSettings = {
   requireTweet: true,
   maxSpeedKmh: 15,
 };
+
+/** The sleigh prize per claim is held between these, in US dollars. */
+export const SLEIGH_MIN_USD = 5;
+export const SLEIGH_MAX_USD = 20;
+
+/**
+ * The sleigh prize in lamports for `usd` dollars at `solUsd` dollars per SOL; null when that falls
+ * outside $5 to $20 (or the price is unusable).
+ */
+export function sleighPrizeLamports(usd: number, solUsd: number | null): {lamports: bigint; usd: number} | null {
+  if (solUsd === null || !Number.isFinite(solUsd) || solUsd <= 0) return null;
+  if (!(usd >= SLEIGH_MIN_USD && usd <= SLEIGH_MAX_USD)) return null;
+  const lamports = BigInt(Math.ceil((usd / solUsd) * 1e9));
+  const worth = (Number(lamports) / 1e9) * solUsd;
+  return worth >= SLEIGH_MIN_USD - 0.01 && worth <= SLEIGH_MAX_USD + 0.01 ? {lamports, usd: worth} : null;
+}
 
 /** What the program pays at least per SOL claim (0.001 SOL). */
 export const MIN_PRIZE_LAMPORTS = 1_000_000n;
@@ -68,6 +87,8 @@ export function validateSettings(raw: unknown): {ok: true; value: SleighSettings
   const errors: string[] = [];
   if (typeof b.enabled !== "boolean") errors.push("Say whether sleigh drops are on.");
   if (typeof b.prizeLamports !== "string" || !/^[1-9]\d{0,15}$/.test(b.prizeLamports) || BigInt(b.prizeLamports) < MIN_PRIZE_LAMPORTS) errors.push("The prize must be at least 0.001 SOL.");
+  const usd = b.prizeUsd === undefined ? DEFAULT_SLEIGH_SETTINGS.prizeUsd : b.prizeUsd;
+  if (typeof usd !== "number" || !Number.isFinite(usd) || usd < SLEIGH_MIN_USD || usd > SLEIGH_MAX_USD || Math.round(usd * 100) !== usd * 100) errors.push(`The prize must be $${SLEIGH_MIN_USD} to $${SLEIGH_MAX_USD} per claim.`);
   if (!intIn(b.minDistanceM, 50, 5_000)) errors.push("The nearest distance must be 50 m to 5 km.");
   if (!intIn(b.maxDistanceM, 100, 5_000)) errors.push("The farthest distance must be 100 m to 5 km.");
   else if (intIn(b.minDistanceM, 50, 5_000) && (b.maxDistanceM as number) < (b.minDistanceM as number) + 100) errors.push("The farthest distance must be at least 100 m more than the nearest.");
@@ -82,6 +103,7 @@ export function validateSettings(raw: unknown): {ok: true; value: SleighSettings
     value: {
       enabled: b.enabled as boolean,
       prizeLamports: b.prizeLamports as string,
+      prizeUsd: usd as number,
       minDistanceM: b.minDistanceM as number,
       maxDistanceM: b.maxDistanceM as number,
       timeLimitMin: b.timeLimitMin as number,

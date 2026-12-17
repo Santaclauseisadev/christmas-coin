@@ -16,6 +16,7 @@ import {AdminGate} from "./admin-gate";
 interface Settings {
   enabled: boolean;
   prizeLamports: string;
+  prizeUsd?: number;
   minDistanceM: number;
   maxDistanceM: number;
   timeLimitMin: number;
@@ -44,6 +45,7 @@ interface Overview {
   pots: Pot[];
   spawns: {lat: number; lng: number; expiresAt: number}[];
   now: number;
+  solUsd?: number | null;
 }
 
 interface PreparedPots {
@@ -114,7 +116,7 @@ function Panel({wallet}: {wallet: string}) {
         <h2 className="font-semibold">Upcoming pots</h2>
         {upcoming.length === 0 ? <p className="mt-1 text-sm text-frost/80">None yet.</p> : upcoming.map((p) => <PotLine key={p.id} pot={p} />)}
       </Card>
-      <FundPots wallet={wallet} settings={data.settings} onDone={load} />
+      <FundPots wallet={wallet} settings={data.settings} solUsd={data.solUsd ?? null} onDone={load} />
       <Card>
         <h2 className="font-semibold">Live sleigh drops ({data.spawns.length})</h2>
         <p className="mt-1 text-xs text-frost/65">Spots rounded to about 100 m.</p>
@@ -122,7 +124,7 @@ function Panel({wallet}: {wallet: string}) {
           <DropsMap points={[]} heat={data.spawns} className="h-72" label="Live sleigh drops" />
         </div>
       </Card>
-      <SettingsForm settings={data.settings} onSaved={load} />
+      <SettingsForm settings={data.settings} solUsd={data.solUsd ?? null} onSaved={load} />
     </div>
   );
 }
@@ -175,8 +177,8 @@ function PauseBar({settings, onSaved}: {settings: Settings; onSaved: () => void}
   );
 }
 
-function SettingsForm({settings, onSaved}: {settings: Settings; onSaved: () => void}) {
-  const [prize, setPrize] = useState(() => String(Number(settings.prizeLamports) / 1e9));
+function SettingsForm({settings, solUsd, onSaved}: {settings: Settings; solUsd: number | null; onSaved: () => void}) {
+  const [prize, setPrize] = useState(() => String(settings.prizeUsd ?? 5));
   const [minD, setMinD] = useState(String(settings.minDistanceM));
   const [maxD, setMaxD] = useState(String(settings.maxDistanceM));
   const [mins, setMins] = useState(String(settings.timeLimitMin));
@@ -187,13 +189,13 @@ function SettingsForm({settings, onSaved}: {settings: Settings; onSaved: () => v
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{text: string; ok: boolean} | null>(null);
   async function save() {
-    const p = lamportsOf(prize);
-    if (p === null) return setNote({text: "Give the prize in SOL, e.g. 0.005.", ok: false});
+    const usd = Number(prize);
+    if (!Number.isFinite(usd) || usd < 5 || usd > 20) return setNote({text: "The prize must be $5 to $20 per claim.", ok: false});
     setBusy(true);
     setNote(null);
     try {
       await postJson("/api/sleigh/admin", {
-        settings: {enabled: settings.enabled, prizeLamports: p.toString(), minDistanceM: Number(minD), maxDistanceM: Number(maxD), timeLimitMin: Number(mins), claimRadiusM: Number(radius), requireX, requireTweet, maxSpeedKmh: Number(speed)},
+        settings: {enabled: settings.enabled, prizeLamports: settings.prizeLamports, prizeUsd: Math.round(usd * 100) / 100, minDistanceM: Number(minD), maxDistanceM: Number(maxD), timeLimitMin: Number(mins), claimRadiusM: Number(radius), requireX, requireTweet, maxSpeedKmh: Number(speed)},
       });
       setNote({text: "Saved.", ok: true});
       onSaved();
@@ -207,7 +209,10 @@ function SettingsForm({settings, onSaved}: {settings: Settings; onSaved: () => v
     <Card>
       <h2 className="font-semibold">Settings</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Field label="Prize per claim (SOL)" hint="Used for pots funded from now on.">
+        <Field
+          label="Prize per claim (US$, 5 to 20)"
+          hint={solUsd && Number(prize) > 0 ? `About ${(Number(prize) / solUsd).toFixed(4)} SOL at today's price. Paid in SOL; set for pots funded from now on.` : "Paid in SOL at the price when a pot is funded."}
+        >
           <input className={inputClass} inputMode="decimal" value={prize} onChange={(e) => setPrize(e.target.value)} />
         </Field>
         <Field label="Time limit (minutes)">
@@ -244,7 +249,7 @@ function SettingsForm({settings, onSaved}: {settings: Settings; onSaved: () => v
   );
 }
 
-function FundPots({wallet, settings, onDone}: {wallet: string; settings: Settings; onDone: () => void}) {
+function FundPots({wallet, settings, solUsd, onDone}: {wallet: string; settings: Settings; solUsd: number | null; onDone: () => void}) {
   const {account} = useWallet();
   const [start, setStart] = useState(today);
   const [days, setDays] = useState("7");
@@ -257,19 +262,21 @@ function FundPots({wallet, settings, onDone}: {wallet: string; settings: Setting
   const [pending, setPending] = useState<string[]>([]);
 
   const budget = lamportsOf(perDay);
-  const prize = BigInt(settings.prizeLamports);
+  const prizeUsd = settings.prizeUsd ?? 5;
+  const prize = solUsd ? BigInt(Math.ceil((prizeUsd / solUsd) * 1e9)) : BigInt(settings.prizeLamports);
   const claims = budget === null ? 0 : Number(budget / prize);
   const blocked = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return "Pick the first day.";
     const n = Number(days);
     if (!Number.isInteger(n) || n < 1 || n > 31) return "Fund 1 to 31 days at a time.";
     if (budget === null) return "Give the SOL per day.";
-    if (claims < 1) return `That doesn't cover one prize of ${sol(settings.prizeLamports)}.`;
+    if (solUsd === null) return "SOL's price couldn't be read, so the dollar prize can't be worked out. Reload in a minute.";
+    if (claims < 1) return `That doesn't cover one prize of $${prizeUsd} (${sol(prize.toString())}).`;
     if (wallet === "") return "Funding pots needs an admin wallet. Sign in with one from the desk.";
     if (account === null) return "Connect the admin wallet in this browser to sign.";
     if (account.address !== wallet) return `Switch your wallet to ${shortAddress(wallet)} (the one you signed in with).`;
     return null;
-  }, [start, days, budget, claims, hold, account, wallet, settings.prizeLamports]);
+  }, [start, days, budget, claims, hold, account, wallet, solUsd, prize, prizeUsd]);
 
   async function confirmAll(groups: string[]): Promise<string[]> {
     const left: string[] = [];
@@ -337,7 +344,7 @@ function FundPots({wallet, settings, onDone}: {wallet: string; settings: Setting
     <Card>
       <h2 className="font-semibold">Fund pots</h2>
       <p className="mt-1 text-sm text-frost/75">
-        One pot per day (00:00 to 24:00 UTC). Each is a SOL drop paying {sol(settings.prizeLamports)} per sleigh drop, one per wallet per day, for {TOKEN_SYMBOL} holders. Unclaimed SOL comes back when you close a pot after its day.
+        One pot per day (00:00 to 24:00 UTC). Each is a SOL drop paying ${prizeUsd} ({sol(prize.toString())} at today's price) per sleigh drop, one per wallet per day, for {TOKEN_SYMBOL} holders. Unclaimed SOL comes back when you close a pot after its day.
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label="First day (UTC)">
@@ -346,7 +353,7 @@ function FundPots({wallet, settings, onDone}: {wallet: string; settings: Setting
         <Field label="Number of days">
           <input className={inputClass} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
         </Field>
-        <Field label="SOL per day" hint={budget !== null && claims >= 1 ? `${claims} sleigh prizes a day` : undefined}>
+        <Field label="SOL per day" hint={budget !== null && claims >= 1 ? `Pays up to ${claims} people a day (about $${solUsd ? (claims * prizeUsd).toFixed(0) : "?"})` : undefined}>
           <input className={inputClass} inputMode="decimal" placeholder="e.g. 0.5" value={perDay} onChange={(e) => setPerDay(e.target.value)} />
         </Field>
         <div className="rounded-xl bg-white/5 p-3 text-sm ring-1 ring-white/15">

@@ -1,4 +1,7 @@
 import type {NextRequest} from "next/server";
+import {MAX_ACCURACY_M, READINGS, WALLET_MIN_AGE_SECS} from "@/drops/checks";
+import {MAX_IP_DISTANCE_M} from "@/drops/network";
+import {X_MIN_AGE_SECS, X_MIN_FOLLOWERS} from "@/drops/x";
 import {readDropsConfig} from "@/drops/chain";
 import {adminWallets, isAdmin} from "@/drops/config";
 import {DESK_COOKIE, openDesk, storedPassword} from "@/drops/desk";
@@ -63,6 +66,32 @@ export async function GET(request: NextRequest): Promise<Response> {
     },
     rule: {usd: minHoldUsd(), coinMint: coin, price, minimum: floor?.minimum ?? null},
     admins: [...adminWallets()],
-    sleigh: {enabled: sleigh.enabled, prizeLamports: sleigh.prizeLamports, todayLeft: pot?.left ?? null, todayClaimed: pot?.claimed ?? null},
+    sleigh: {
+      enabled: sleigh.enabled,
+      prizeLamports: sleigh.prizeLamports,
+      prizeUsd: sleigh.prizeUsd,
+      todayLeft: pot?.left ?? null,
+      todayClaimed: pot?.claimed ?? null,
+      todayReserved: pot?.reserved ?? null,
+      // Most people today's pot can pay: one prize each.
+      todayMax: pot?.pot.claimLimit ?? null,
+      todayPrizeLamports: pot?.pot.amountPerClaim ?? null,
+    },
+    // The checks every claim passes (shown on the desk; enforced in claim.ts and sleigh-flow.ts).
+    checks: {
+      holdUsd: minHoldUsd(),
+      walletAgeMin: WALLET_MIN_AGE_SECS / 60,
+      xMinAgeDays: X_MIN_AGE_SECS / 86_400,
+      xMinFollowers: X_MIN_FOLLOWERS,
+      xSignInReady: Boolean(process.env.X_CLIENT_ID?.trim() && process.env.X_CLIENT_SECRET?.trim()),
+      sleighRequireX: sleigh.requireX,
+      sleighRequireTweet: sleigh.requireTweet,
+      sleighMaxSpeedKmh: sleigh.maxSpeedKmh,
+      gpsReadings: READINGS,
+      gpsMaxAccuracyM: MAX_ACCURACY_M,
+      ipMaxDistanceKm: MAX_IP_DISTANCE_M / 1000,
+      proxycheck: Boolean(process.env.PROXYCHECK_API_KEY?.trim()),
+      ipapi: Boolean(process.env.IPAPI_IS_API_KEY?.trim()),
+    },
   });
 }

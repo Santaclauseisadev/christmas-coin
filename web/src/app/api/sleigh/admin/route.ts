@@ -1,4 +1,5 @@
 import type {NextRequest} from "next/server";
+import {solUsd} from "@/drops/price";
 import {deskActor, dropsContext, json, NOT_THIS_SITE, nowSecs, readJson, sameSite} from "@/drops/http";
 import {validateSettings} from "@/drops/sleigh";
 import {liveSpawnPoints, loadSettings, potState} from "@/drops/sleigh-flow";
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest): Promise<Response> {
       return {id: p.id, groupId: p.groupId, title: p.title, status: p.status, opensAt: p.opensAt, expiresAt: p.expiresAt, prizeLamports: p.amountPerClaim, claimLimit: p.claimLimit, claimed: s.claimed, reserved: s.reserved, left: s.left};
     }),
   );
-  return json({wallet, settings: await loadSettings(ctx.store), pots, spawns: await liveSpawnPoints(ctx.store, now), now});
+  return json({wallet, settings: await loadSettings(ctx.store), pots, spawns: await liveSpawnPoints(ctx.store, now), now, solUsd: await solUsd()});
 }
 
 export async function POST(request: NextRequest): Promise<Response> {

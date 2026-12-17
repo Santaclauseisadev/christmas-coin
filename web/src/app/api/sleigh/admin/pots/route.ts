@@ -2,6 +2,7 @@ import type {NextRequest} from "next/server";
 import {quoteKeypair} from "@/drops/config";
 import {adminWallet, dropsContext, json, liveChainReads, NOT_THIS_SITE, nowSecs, readJson, sameSite} from "@/drops/http";
 import {loadSettings} from "@/drops/sleigh-flow";
+import {solUsd} from "@/drops/price";
 import {prepareSleighPots} from "@/drops/sleigh-pots";
 
 /**
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     quoteKey,
     coinMint: process.env.NEXT_PUBLIC_TOKEN_MINT?.trim() || null,
     settings: await loadSettings(ctx.store),
+    solUsd: await solUsd(),
   }).catch((e: Error) => ({ok: false as const, status: 503, errors: [`Solana couldn't be read just now (${e.message}). Try again.`]}));
   return r.ok ? json(r.value) : json({error: r.errors.join(" "), errors: r.errors}, r.status);
 }

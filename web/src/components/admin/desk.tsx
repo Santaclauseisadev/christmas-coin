@@ -25,7 +25,8 @@ interface DeskData {
   wallets?: {treasury: {address: string; lamports: number | null} | null; relayer: {address: string; lamports: number | null} | null; programPaused: boolean | null};
   rule?: {usd: number; coinMint: string | null; price: number | null; minimum: string | null};
   admins?: string[];
-  sleigh?: {enabled: boolean; prizeLamports: string; todayLeft: number | null; todayClaimed: number | null};
+  sleigh?: {enabled: boolean; prizeLamports: string; prizeUsd?: number; todayLeft: number | null; todayClaimed: number | null; todayReserved?: number | null; todayMax?: number | null; todayPrizeLamports?: string | null};
+  checks?: Checks;
 }
 
 const inputClass = "w-full rounded-xl bg-white/10 px-3 py-2.5 text-snow ring-1 ring-white/20 outline-none focus:ring-gold";
@@ -140,7 +141,11 @@ export function Desk() {
           <Tile
             label="Sleigh drops"
             value={data.sleigh?.enabled ? "On" : "Off"}
-            note={data.sleigh?.todayLeft === null || data.sleigh === undefined ? "No pot today" : `Today: ${data.sleigh.todayClaimed} found · ${data.sleigh.todayLeft} left`}
+            note={
+              data.sleigh?.todayMax === null || data.sleigh?.todayMax === undefined
+                ? `No pot today · prize $${data.sleigh?.prizeUsd ?? 5} each`
+                : `Today: up to ${data.sleigh.todayMax} people × ${data.sleigh.todayPrizeLamports ? `${Number(data.sleigh.todayPrizeLamports) / 1e9} SOL` : `$${data.sleigh.prizeUsd}`} · ${data.sleigh.todayClaimed} found · ${data.sleigh.todayReserved ?? 0} out now · ${data.sleigh.todayLeft} left`
+            }
           />
           <Tile
             label="Holding rule"
@@ -183,6 +188,8 @@ export function Desk() {
           Holders need ${data.rule?.usd ?? 20} worth of {TOKEN_SYMBOL} to claim (XMAS_MIN_HOLD_USD). See <Link href="/" className="underline">the public site</Link> for what holders see.
         </p>
       </section>
+
+      {data.checks ? <ChecksPanel c={data.checks} /> : null}
 
       <section className="space-y-3">
         <h2 className="font-display text-2xl font-bold">Brand and launch</h2>
@@ -311,5 +318,57 @@ function PasswordCard({via, set, onDone}: {via: "wallet" | "password"; set: bool
       </form>
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
     </Card>
+  );
+}
+
+interface Checks {
+  holdUsd: number;
+  walletAgeMin: number;
+  xMinAgeDays: number;
+  xMinFollowers: number;
+  xSignInReady: boolean;
+  sleighRequireX: boolean;
+  sleighRequireTweet: boolean;
+  sleighMaxSpeedKmh: number;
+  gpsReadings: number;
+  gpsMaxAccuracyM: number;
+  ipMaxDistanceKm: number;
+  proxycheck: boolean;
+  ipapi: boolean;
+}
+
+/** Every check a claim must pass to be paid, and whether each is switched on. */
+function ChecksPanel({c}: {c: Checks}) {
+  const rows: {on: boolean; name: string; what: string; where: string}[] = [
+    {on: true, name: `Holds $${c.holdUsd} of ${TOKEN_SYMBOL}`, what: "Checked when claiming and again just before paying; selling in between blocks the payout.", where: "All drops"},
+    {on: true, name: "Inside the circle, by GPS", what: `${c.gpsReadings} fresh precise readings (each within ${c.gpsMaxAccuracyM} m) inside the drop's circle.`, where: "All drops"},
+    {on: true, name: "GPS looks real", what: "Readings that are identical, share a timestamp, jump faster than walking, or sit far from the network location are refused.", where: "All drops"},
+    {on: c.proxycheck, name: "No VPN, proxy or data centre", what: `proxycheck.io${c.ipapi ? " and ipapi.is" : ""} must say the connection is clean, in the drop's country, within ${c.ipMaxDistanceKm} km of the GPS.${c.proxycheck ? "" : " Not set up: every claim waits."}`, where: "All drops"},
+    {on: true, name: `Wallet at least ${c.walletAgeMin} minutes old`, what: "Counted from its first transaction or first sign-in here. Stops throwaway wallets.", where: "All drops"},
+    {on: true, name: "One per wallet, phone and X account", what: "Plus limits per network and per day, impossible travel between claims, and a review hold for clusters of claims from one source.", where: "All drops"},
+    {on: c.sleighRequireX && c.xSignInReady, name: `Verified X account`, what: `At least ${c.xMinAgeDays} days old with ${c.xMinFollowers}+ followers. One sleigh prize a day per X account.${c.xSignInReady ? "" : " X sign-in isn't set up."}`, where: c.sleighRequireX ? "Sleigh drops (required); other drops when set per drop" : "Off for sleigh drops"},
+    {on: c.sleighRequireTweet, name: `Post on X with $${TOKEN_SYMBOL} or the contract address`, what: "Made today by the signed-in X account; each post unlocks one sleigh drop.", where: "Sleigh drops"},
+    {on: true, name: `A real walk, under ${c.sleighMaxSpeedKmh} km/h`, what: "The page follows the walk to the pin; cars, bikes and teleporting are refused.", where: "Sleigh drops"},
+  ];
+  return (
+    <section className="space-y-3">
+      <h2 className="font-display text-2xl font-bold">Claim checks</h2>
+      <p className="text-sm text-frost/75">Every claim must pass all of these before anything is paid. Failed claims get a vague answer on purpose, so cheaters learn nothing; the reason is kept in the claim log.</p>
+      <Card className="p-0">
+        <ul className="divide-y divide-white/10">
+          {rows.map((r) => (
+            <li key={r.name} className="flex gap-3 p-3">
+              <span className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${r.on ? "bg-pine-soft text-gold-soft" : "bg-cranberry text-snow"}`}>{r.on ? "✓" : "!"}</span>
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {r.name} <span className="ml-1 text-xs font-normal text-frost/55">{r.where}</span>
+                </p>
+                <p className="text-sm text-frost/75">{r.what}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
